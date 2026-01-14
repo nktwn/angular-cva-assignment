@@ -1,0 +1,18 @@
+<div class="rating"
+     [class.disabled]="disabled"
+     (mouseleave)="resetHover()">
+  <button
+    type="button"
+    class="star"
+    *ngFor="let star of stars"
+    [class.filled]="isStarFilled(star)"
+    [class.hovered]="star <= hoveredStar"
+    (click)="selectStar(star)"
+    (mouseenter)="hoverStar(star)"
+    [attr.aria-label]="'Rate ' + star + ' out of ' + maxStars">
+    ★
+  </button>
+
+  <span class="value" *ngIf="value">{{ value }}/{{ maxStars }}</span>
+  <span class="value muted" *ngIf="!value">Select</span>
+</div>

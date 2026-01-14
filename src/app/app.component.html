@@ -1,0 +1,88 @@
+<div class="page">
+  <div class="hero glass">
+    <div class="hero-top">
+      <div class="badge glass-strong">
+        <span class="dot"></span>
+        Liquid Glass • CVA + Dynamic Forms
+      </div>
+
+      <div class="hint">
+        <span class="kbd">Angular</span>
+        <span class="kbd">Reactive Forms</span>
+        <span class="kbd">ControlValueAccessor</span>
+      </div>
+    </div>
+
+    <div class="hero-title">
+      <h1>{{ title }}</h1>
+    </div>
+
+    <hr class="sep" />
+
+    <app-dynamic-form
+      [config]="formConfig"
+      [initialValue]="draftValue"
+      (draftChange)="onDraftChange($event)"
+      (submitted)="onFormSubmitted($event)">
+    </app-dynamic-form>
+
+    <hr class="sep" />
+
+    <section class="history">
+      <div class="history-head">
+        <div>
+          <h2>Submitted History</h2>
+        </div>
+
+        <div class="history-actions">
+          <span class="kbd">{{ submissions.length }} items</span>
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="clearHistory()"
+            [disabled]="submissions.length === 0">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="history-empty glass-strong" *ngIf="submissions.length === 0">
+      </div>
+
+      <div class="history-list" *ngIf="submissions.length > 0">
+        <div class="history-item glass-strong" *ngFor="let item of submissions; trackBy: trackById">
+          <div class="item-top">
+            <div class="item-meta">
+              <div class="item-title">
+                Submission #{{ item.id }}
+              </div>
+              <div class="item-date">
+                {{ item.createdAt | date:'medium' }}
+              </div>
+            </div>
+
+            <div class="item-buttons">
+              <button type="button" class="btn btn-ghost" (click)="toggle(item.id)">
+                {{ item.expanded ? 'Hide JSON' : 'Show JSON' }}
+              </button>
+              <button type="button" class="btn btn-danger" (click)="remove(item.id)">
+                Remove
+              </button>
+            </div>
+          </div>
+
+          <div class="chips">
+            <span class="chip" *ngIf="item.data.fullName">👤 {{ item.data.fullName }}</span>
+            <span class="chip" *ngIf="item.data.email">✉️ {{ item.data.email }}</span>
+            <span class="chip" *ngIf="item.data.country">🌍 {{ item.data.country }}</span>
+            <span class="chip" *ngIf="item.data.rating">⭐ {{ item.data.rating }}/5</span>
+            <span class="chip" *ngIf="item.data.phones?.length">📞 {{ item.data.phones.length }}</span>
+          </div>
+
+          <pre class="json glass" *ngIf="item.expanded">{{ item.data | json }}</pre>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

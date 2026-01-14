@@ -1,0 +1,171 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit($event)" class="dynamic-form" *ngIf="!parentForm">
+  <div class="form-grid">
+    <div *ngFor="let field of config" class="form-field">
+
+      <div *ngIf="['text','email','number','tel'].includes(field.type)" class="field-wrapper">
+        <label [for]="field.name">{{ field.label }}</label>
+        <input
+          [type]="field.type"
+          [id]="field.name"
+          [formControlName]="field.name"
+          [placeholder]="field.placeholder || ''"
+          [class.invalid]="getControl(field.name)?.invalid && getControl(field.name)?.touched" />
+        <span class="error" *ngIf="getValidationMessage(field)">
+          {{ getValidationMessage(field) }}
+        </span>
+      </div>
+
+      <div *ngIf="field.type === 'select'" class="field-wrapper">
+        <label [for]="field.name">{{ field.label }}</label>
+        <select
+          [id]="field.name"
+          [formControlName]="field.name"
+          [class.invalid]="getControl(field.name)?.invalid && getControl(field.name)?.touched">
+          <option value="">Select...</option>
+          <option *ngFor="let opt of field.options" [value]="opt.value">
+            {{ opt.label }}
+          </option>
+        </select>
+        <span class="error" *ngIf="getValidationMessage(field)">
+          {{ getValidationMessage(field) }}
+        </span>
+      </div>
+
+      <div *ngIf="field.type === 'checkbox'" class="field-wrapper checkbox-wrapper">
+        <label>
+          <input type="checkbox" [formControlName]="field.name" />
+          {{ field.label }}
+        </label>
+        <span class="error" *ngIf="getValidationMessage(field)">
+          {{ getValidationMessage(field) }}
+        </span>
+      </div>
+
+      <div *ngIf="field.type === 'star-rating'" class="field-wrapper">
+        <label>{{ field.label }}</label>
+        <app-star-rating
+          [formControlName]="field.name"
+          [class.invalid]="getControl(field.name)?.invalid && getControl(field.name)?.touched">
+        </app-star-rating>
+        <span class="error" *ngIf="getValidationMessage(field)">
+          {{ getValidationMessage(field) }}
+        </span>
+      </div>
+
+      <div *ngIf="field.type === 'group'" class="field-group">
+        <fieldset>
+          <legend>{{ field.label }}</legend>
+
+          <div [formGroupName]="field.name" class="form-grid">
+            <ng-container *ngFor="let childField of field.children">
+              <div class="nested-field">
+                <div *ngIf="['text','email','number','tel'].includes(childField.type)" class="field-wrapper">
+                  <label [for]="childField.name">{{ childField.label }}</label>
+                  <input
+                    [type]="childField.type"
+                    [id]="childField.name"
+                    [formControlName]="childField.name"
+                    [placeholder]="childField.placeholder || ''"
+                    [class.invalid]="getNestedInvalid(field.name, childField.name)" />
+                  <span class="error" *ngIf="getNestedValidationMessage(field, childField)">
+                    {{ getNestedValidationMessage(field, childField) }}
+                  </span>
+                </div>
+
+                <div *ngIf="childField.type === 'select'" class="field-wrapper">
+                  <label [for]="childField.name">{{ childField.label }}</label>
+                  <select
+                    [id]="childField.name"
+                    [formControlName]="childField.name"
+                    [class.invalid]="getNestedInvalid(field.name, childField.name)">
+                    <option value="">Select...</option>
+                    <option *ngFor="let opt of childField.options" [value]="opt.value">
+                      {{ opt.label }}
+                    </option>
+                  </select>
+                  <span class="error" *ngIf="getNestedValidationMessage(field, childField)">
+                    {{ getNestedValidationMessage(field, childField) }}
+                  </span>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </fieldset>
+      </div>
+
+      <div *ngIf="field.type === 'array'" class="field-array">
+        <div class="array-header">
+          <div class="array-title">
+            <div class="name">{{ field.label }}</div>
+          </div>
+
+          <button type="button" class="btn-add" (click)="addArrayItem(field)">
+            + Add
+          </button>
+        </div>
+
+        <div [formArrayName]="field.name">
+          <div
+            *ngFor="let item of getFormArray(field.name).controls; let i = index"
+            class="array-item"
+            [formGroupName]="i">
+
+            <div class="array-item-top">
+              <span class="pill">Phone #{{ i + 1 }}</span>
+
+              <button
+                type="button"
+                class="btn-remove"
+                (click)="removeArrayItem(field.name, i)"
+                *ngIf="i > 0">
+                Remove
+              </button>
+            </div>
+
+            <div class="array-grid">
+              <ng-container *ngFor="let childField of field.children">
+                <div *ngIf="['text','number','tel','email'].includes(childField.type)" class="field-wrapper">
+                  <label>{{ childField.label }}</label>
+                  <input
+                    [type]="childField.type"
+                    [formControlName]="childField.name"
+                    [placeholder]="childField.placeholder || ''"
+                    [class.invalid]="getArrayInvalid(field.name, i, childField.name)" />
+                  <span class="error" *ngIf="getArrayValidationMessage(field, childField, i)">
+                    {{ getArrayValidationMessage(field, childField, i) }}
+                  </span>
+                </div>
+
+                <div *ngIf="childField.type === 'select'" class="field-wrapper">
+                  <label>{{ childField.label }}</label>
+                  <select
+                    [formControlName]="childField.name"
+                    [class.invalid]="getArrayInvalid(field.name, i, childField.name)">
+                    <option value="">Select...</option>
+                    <option *ngFor="let opt of childField.options" [value]="opt.value">
+                      {{ opt.label }}
+                    </option>
+                  </select>
+                  <span class="error" *ngIf="getArrayValidationMessage(field, childField, i)">
+                    {{ getArrayValidationMessage(field, childField, i) }}
+                  </span>
+                </div>
+              </ng-container>
+            </div>
+
+          </div>
+        </div>
+
+        <span class="error" *ngIf="getValidationMessage(field)">
+          {{ getValidationMessage(field) }}
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-primary">Submit Form</button>
+    <button type="button" class="btn-secondary" (click)="reset()">Reset</button>
+  </div>
+</form>
